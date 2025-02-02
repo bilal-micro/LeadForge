@@ -1,7 +1,7 @@
 import asyncio
 import websockets
 import pyautogui
-import json
+import json , random , time
 # A simple WebSocket handler function
 pyautogui.FAILSAFE = False
 async def echo(websocket):
@@ -9,9 +9,14 @@ async def echo(websocket):
         async for message in websocket:
             print(f"Received message: {message}")
             data = json.loads(message)
-            print(data['x'] , data['y'])
-            pyautogui.moveTo(int(data['x']) , int(data['y']))
-            pyautogui.click()
+            if data['state'] == 'click':
+                print(data['x'] , data['y'])
+                pyautogui.moveTo(1566 , 250)
+                pyautogui.scroll(-100)
+                pyautogui.click()
+            elif data['state'] == 'scrolldown':
+                pyautogui.moveTo(int(data['x']) , int(data['y']))
+                pyautogui.scroll(-(random.randint(50 , 100)))
             # Echo the message back to the client
             # await websocket.send(f"Echo: {message}")
     except Exception as e:
