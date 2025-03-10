@@ -7,7 +7,7 @@
         "tabs", 
         "scripting"
     ],
-    "host_permissions" : ["https://www.google.com/*"],
+    "host_permissions" : [    "<all_urls>"],
     "description" : "Send Bulk WhatsApp Messages to any Contacts .",
 
 
