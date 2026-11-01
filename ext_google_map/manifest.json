@@ -1,26 +1,30 @@
 {
-    "manifest_version" : 3,
-    "name" : "scrapper",
-    "version" : "2.0.2",
-    "permissions" : [
-        "storage", 
-        "tabs", 
-        "scripting"
-    ],
-    "host_permissions" : [    "<all_urls>"],
-    "description" : "Send Bulk WhatsApp Messages to any Contacts .",
-
-
-    "action" : {
-        "default_popup" : "./config/default.html"
-    },
-    "content_scripts": [
-        {
-            "matches": ["https://www.google.com/*"],
-            "js": ["config/content.js"]
-        }
-    ],
-    "background" : {
-        "service_worker" : "./config/background.js"
+  "manifest_version": 3,
+  "name": "Google Maps Pro Scraper",
+  "version": "2.2.0",
+  "description": "Advanced Google Maps Scraper with Area Navigation, Feed Auto-Scroll, and CSV/Excel Export.",
+  "permissions": [
+    "storage",
+    "tabs",
+    "scripting",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_popup": "config/default.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.google.com/*"
+      ],
+      "js": ["config/content.js"],
+      "run_at": "document_idle"
     }
+  ],
+  "background": {
+    "service_worker": "config/background.js"
+  }
 }
