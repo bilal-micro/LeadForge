@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lead &amp; Market Intelligence Pipeline Simulator</title>
+  <style>
+    :root {
+      font-size: 16px;
+      --sps-page: #060a14;
+      --sps-bg: #0b1120;
+      --sps-surface: #111827;
+      --sps-surface-2: #1e293b;
+      --sps-border: #2a3548;
+      --sps-border-strong: #475569;
+      --sps-text: #f1f5f9;
+      --sps-text-muted: #94a3b8;
+      --sps-accent: #38bdf8;
+      --sps-accent-soft: rgba(56, 189, 248, 0.14);
+      --sps-success: #10b981;
+      --sps-success-soft: rgba(16, 185, 129, 0.14);
+      --sps-warning: #f59e0b;
+      --sps-warning-soft: rgba(245, 158, 11, 0.15);
+      --sps-danger: #f87171;
+      --sps-danger-soft: rgba(248, 113, 113, 0.15);
+      --sps-checkpoint: #a78bfa;
+      --sps-checkpoint-soft: rgba(167, 139, 250, 0.16);
+      --sps-font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --sps-font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+    }
+    html[data-theme="light"] {
+      --sps-page: #eef2f7;
+      --sps-bg: #f8fafc;
+      --sps-surface: #ffffff;
+      --sps-surface-2: #f1f5f9;
+      --sps-border: #e2e8f0;
+      --sps-border-strong: #cbd5e1;
+      --sps-text: #0f172a;
+      --sps-text-muted: #475569;
+      --sps-accent: #0284c7;
+      --sps-accent-soft: rgba(2, 132, 199, 0.12);
+      --sps-success: #059669;
+      --sps-success-soft: rgba(5, 150, 105, 0.12);
+      --sps-warning: #d97706;
+      --sps-warning-soft: rgba(217, 119, 6, 0.12);
+      --sps-danger: #dc2626;
+      --sps-danger-soft: rgba(220, 38, 38, 0.11);
+      --sps-checkpoint: #7c3aed;
+      --sps-checkpoint-soft: rgba(124, 58, 237, 0.12);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 14px;
+      background: var(--sps-page);
+      color: var(--sps-text);
+      font-family: var(--sps-font-sans);
+      overflow-x: clip;
+    }
+    .sps-root {
+      width: 100%;
+      max-width: 1120px;
+      margin-inline: auto;
+      padding: 18px;
+      background: var(--sps-bg);
+      border: 1px solid var(--sps-border);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-x: clip;
+    }
+    .sps-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .sps-title-group { min-width: 0; flex: 1 1 280px; }
+    .sps-brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sps-title { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 700; }
+    .sps-subtitle { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--sps-text-muted); }
+    .sps-status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; background: var(--sps-surface-2); color: var(--sps-text-muted); border: 1px solid var(--sps-border); }
+    .sps-status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .sps-status-running { color: var(--sps-accent); background: var(--sps-accent-soft); border-color: var(--sps-accent); }
+    .sps-status-throttled { color: var(--sps-warning); background: var(--sps-warning-soft); border-color: var(--sps-warning); }
+    .sps-status-completed { color: var(--sps-success); background: var(--sps-success-soft); border-color: var(--sps-success); }
+    .sps-header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .sps-icon-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--sps-border); background: var(--sps-surface); color: var(--sps-text); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .sps-icon-btn:hover { background: var(--sps-surface-2); border-color: var(--sps-border-strong); }
+    .sps-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .sps-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .sps-label { font-size: 12.5px; font-weight: 600; color: var(--sps-text-muted); }
+    .sps-input, .sps-select { width: 100%; min-height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--sps-border); background: var(--sps-surface); color: var(--sps-text); font-size: 14px; font-family: var(--sps-font-sans); }
+    .sps-segmented { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--sps-surface); border: 1px solid var(--sps-border); border-radius: 10px; padding: 3px; min-height: 42px; gap: 2px; }
+    .sps-seg-btn { border: 0; border-radius: 7px; background: transparent; color: var(--sps-text-muted); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .sps-seg-btn.is-active { background: var(--sps-accent-soft); color: var(--sps-accent); }
+    .sps-actions { display: grid; grid-template-columns: repeat(4, minmax(0, max-content)); gap: 8px; }
+    .sps-btn { min-height: 42px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--sps-border); background: var(--sps-surface); color: var(--sps-text); font-size: 14px; font-weight: 600; cursor: pointer; transition: transform 100ms ease, background 140ms ease; white-space: nowrap; }
+    .sps-btn:active:not(:disabled) { transform: scale(0.98); }
+    .sps-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .sps-btn-primary { background: var(--sps-accent); border-color: var(--sps-accent); color: #08121f; }
+    html[data-theme="light"] .sps-btn-primary { color: #ffffff; }
+    .sps-btn-warning { background: var(--sps-warning-soft); border-color: var(--sps-warning); color: var(--sps-warning); }
+    .sps-btn-ghost { background: transparent; }
+    .sps-kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .sps-kpi { background: var(--sps-surface); border: 1px solid var(--sps-border); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .sps-kpi-label { font-size: 12px; color: var(--sps-text-muted); font-weight: 600; }
+    .sps-kpi-val { font-size: 20px; font-weight: 700; font-family: var(--sps-font-mono); font-variant-numeric: tabular-nums; }
+    .sps-text-success { color: var(--sps-success); }
+    .sps-text-danger { color: var(--sps-danger); }
+    .sps-text-warning { color: var(--sps-warning); }
+    .sps-diagram-wrap { background: var(--sps-surface); border: 1px solid var(--sps-border); border-radius: 14px; padding: 12px; overflow-x: clip; }
+    .sps-svg-desktop { width: 100%; height: auto; display: block; }
+    .sps-svg-mobile { width: 100%; max-width: 360px; height: auto; margin-inline: auto; display: none; }
+    .sps-flow-line { animation: sps-dash 1.8s linear infinite; }
+    .sps-panel { background: var(--sps-surface); border: 1px solid var(--sps-border); border-radius: 14px; overflow: hidden; }
+    .sps-panel-head, .sps-log-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border: 0; background: transparent; color: var(--sps-text); text-align: start; border-bottom: 1px solid var(--sps-border); }
+    .sps-log-toggle { cursor: pointer; }
+    .sps-panel-title { margin: 0; font-size: 14.5px; font-weight: 700; }
+    .sps-count-chip { padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; font-family: var(--sps-font-mono); background: var(--sps-surface-2); color: var(--sps-text-muted); white-space: nowrap; }
+    .sps-empty { padding: 26px 16px; text-align: center; color: var(--sps-text-muted); font-size: 14px; }
+    .sps-table-wrap { width: 100%; overflow-x: auto; }
+    .sps-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .sps-table th { text-align: start; padding: 10px 14px; font-size: 12px; font-weight: 700; color: var(--sps-text-muted); background: var(--sps-surface-2); border-bottom: 1px solid var(--sps-border); white-space: nowrap; }
+    .sps-table td { padding: 11px 14px; border-bottom: 1px solid var(--sps-border); vertical-align: middle; }
+    .sps-table tbody tr:last-child td { border-bottom: 0; }
+    .sps-mono { font-family: var(--sps-font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .sps-code-pill { display: inline-block; padding: 2px 8px; border-radius: 6px; background: var(--sps-surface-2); font-family: var(--sps-font-mono); font-size: 12px; white-space: nowrap; }
+    .sps-badge-unique { display: inline-block; padding: 3px 9px; border-radius: 999px; background: var(--sps-success-soft); color: var(--sps-success); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .sps-row-enter { animation: sps-row-in 240ms cubic-bezier(0.2, 0, 0, 1) both; }
+    .sps-grouped-list { display: none; list-style: none; margin: 0; padding: 0; }
+    .sps-list-row { padding: 12px 14px; border-bottom: 1px solid var(--sps-border); display: flex; flex-direction: column; gap: 6px; }
+    .sps-list-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .sps-list-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--sps-text-muted); }
+    .sps-log-body { max-height: 220px; overflow-y: auto; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .sps-log-row { display: grid; grid-template-columns: 74px 108px 76px minmax(0, 1fr); gap: 8px; align-items: center; font-size: 12.5px; padding: 5px 8px; border-radius: 8px; background: var(--sps-surface-2); }
+    .sps-log-ts, .sps-log-worker { color: var(--sps-text-muted); font-size: 12px; }
+    .sps-log-msg { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sps-stage-pill { display: inline-block; text-align: center; padding: 2px 7px; border-radius: 6px; font-size: 12px; font-weight: 700; font-family: var(--sps-font-mono); white-space: nowrap; }
+    .sps-stage-discovery { background: var(--sps-accent-soft); color: var(--sps-accent); }
+    .sps-stage-extraction { background: var(--sps-warning-soft); color: var(--sps-warning); }
+    .sps-stage-normalization, .sps-stage-export { background: var(--sps-success-soft); color: var(--sps-success); }
+    .sps-stage-deduplication { background: var(--sps-danger-soft); color: var(--sps-danger); }
+    .sps-stage-checkpoint { background: var(--sps-checkpoint-soft); color: var(--sps-checkpoint); }
+    .sps-error-banner { padding: 10px 12px; border-radius: 10px; background: var(--sps-danger-soft); border: 1px solid var(--sps-danger); color: var(--sps-danger); font-size: 13px; font-weight: 600; display: none; }
+    .sps-hidden { display: none !important; }
+    .sps-file-label { position: relative; overflow: hidden; }
+    .sps-file-label input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .sps-packet { animation: sps-pulse-pkt 560ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes sps-dash { to { stroke-dashoffset: -20; } }
+    @keyframes sps-row-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes sps-pulse-pkt { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+    @media (max-width: 767px) {
+      body { padding: 10px; }
+      .sps-root { padding: 12px; border-radius: 14px; }
+      .sps-controls { grid-template-columns: 1fr; }
+      .sps-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sps-btn, .sps-input, .sps-select, .sps-icon-btn { min-height: 44px; }
+      .sps-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sps-kpi-wide { grid-column: 1 / -1; }
+      .sps-svg-desktop { display: none; }
+      .sps-svg-mobile { display: block; }
+      .sps-table-wrap { display: none; }
+      .sps-grouped-list { display: block; }
+      .sps-log-row { grid-template-columns: 68px 1fr; gap: 4px 8px; }
+      .sps-log-worker { display: none; }
+      .sps-log-msg { grid-column: 1 / -1; white-space: normal; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sps-flow-line, .sps-row-enter, .sps-packet { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="sps-root" aria-label="Interactive Scraper Pipeline Simulator">
+    <header class="sps-header">
+      <div class="sps-title-group">
+        <div class="sps-brand-row">
+          <h1 class="sps-title">Lead &amp; Market Intelligence Pipeline</h1>
+          <span id="statusPill" class="sps-status-pill" aria-live="polite">
+            <span class="sps-status-dot"></span>
+            <span id="statusText">Idle</span>
+          </span>
+          <span id="replayBadge" class="sps-count-chip sps-hidden" dir="ltr">JSONL Replay</span>
+        </div>
+        <p class="sps-subtitle">
+          Zero-dependency preview of <span dir="ltr">BaseScraper</span> discovery, 3 parallel workers, HTTP 429 exponential backoff, multi-key deduplication, checkpointing, and export.
+        </p>
+      </div>
+      <div class="sps-header-actions">
+        <label class="sps-icon-btn sps-file-label" title="Load events.jsonl from cli.py --emit-events">
+          <span>Load JSONL</span>
+          <input id="jsonlInput" type="file" accept=".jsonl,.json,.txt" />
+        </label>
+        <button id="themeBtn" type="button" class="sps-icon-btn">Light</button>
+      </div>
+    </header>
+
+    <div id="errorBanner" class="sps-error-banner" role="alert"></div>
+
+    <section class="sps-controls" aria-label="Simulation controls">
+      <label class="sps-field">
+        <span class="sps-label">Search Query</span>
+        <input id="queryInput" class="sps-input" type="text" value="clinics in Cairo" placeholder="e.g. clinics in Cairo" />
+      </label>
+      <label class="sps-field">
+        <span class="sps-label">Source Plugin</span>
+        <select id="sourceSelect" class="sps-select"></select>
+      </label>
+      <label class="sps-field">
+        <span class="sps-label">Export Sink</span>
+        <select id="exportSelect" class="sps-select">
+          <option value="json">JSON</option>
+          <option value="csv">CSV (UTF-8 BOM)</option>
+          <option value="webhook" selected>Webhook (HMAC)</option>
+        </select>
+      </label>
+      <div class="sps-field">
+        <span class="sps-label">Pacing Profile</span>
+        <div id="pacingGroup" class="sps-segmented" role="group" aria-label="Pacing profile">
+          <button type="button" class="sps-seg-btn" data-profile="safe">Safe</button>
+          <button type="button" class="sps-seg-btn is-active" data-profile="balanced">Balanced</button>
+          <button type="button" class="sps-seg-btn" data-profile="fast">Fast</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="sps-actions">
+      <button id="startBtn" type="button" class="sps-btn sps-btn-primary">Start Simulation</button>
+      <button id="pauseBtn" type="button" class="sps-btn" disabled>Pause</button>
+      <button id="throttleBtn" type="button" class="sps-btn sps-btn-warning">Inject 429 Throttle</button>
+      <button id="resetBtn" type="button" class="sps-btn sps-btn-ghost">Reset</button>
+    </div>
+
+    <section class="sps-kpi-grid" aria-label="Pipeline metrics">
+      <div class="sps-kpi"><span class="sps-kpi-label">Targets Processed</span><span id="kpiTargets" class="sps-kpi-val" dir="ltr">0 / 6</span></div>
+      <div class="sps-kpi"><span class="sps-kpi-label">Records Seen</span><span id="kpiSeen" class="sps-kpi-val" dir="ltr">0</span></div>
+      <div class="sps-kpi"><span class="sps-kpi-label">Unique Leads</span><span id="kpiUnique" class="sps-kpi-val sps-text-success" dir="ltr">0</span></div>
+      <div class="sps-kpi"><span class="sps-kpi-label">Duplicates Dropped</span><span id="kpiDups" class="sps-kpi-val sps-text-danger" dir="ltr">0</span></div>
+      <div class="sps-kpi sps-kpi-wide"><span class="sps-kpi-label">Retries / Throttles</span><span id="kpiRetries" class="sps-kpi-val sps-text-warning" dir="ltr">0 / 0</span></div>
+    </section>
+
+    <div id="diagramWrap" class="sps-diagram-wrap"></div>
+
+    <section class="sps-panel">
+      <div class="sps-panel-head">
+        <h2 class="sps-panel-title">Accepted Unique Leads</h2>
+        <span id="leadsCountChip" class="sps-count-chip" dir="ltr">0 unique</span>
+      </div>
+      <div id="leadsEmpty" class="sps-empty">Press <strong>Start Simulation</strong> (or append <code>?autoplay=1</code> for README GIF capture) to watch live extraction, backoff, deduplication, and export.</div>
+      <div id="tableWrap" class="sps-table-wrap sps-hidden">
+        <table class="sps-table">
+          <thead>
+            <tr>
+              <th>Title</th><th>Source</th><th>Category</th><th>Phone</th><th>City</th><th>Rating / Budget</th><th>Dedup Status</th>
+            </tr>
+          </thead>
+          <tbody id="leadsTbody"></tbody>
+        </table>
+      </div>
+      <ul id="leadsList" class="sps-grouped-list sps-hidden"></ul>
+    </section>
+
+    <section class="sps-panel">
+      <button id="logToggle" type="button" class="sps-log-toggle" aria-expanded="true">
+        <span class="sps-panel-title">Telemetry Event Log</span>
+        <span class="sps-count-chip" id="logCountChip" dir="ltr">0 events</span>
+      </button>
+      <div id="logBody" class="sps-log-body" role="log" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var PACING = {
+        safe: { stepMs: 1120, backoffBase: 2.0 },
+        balanced: { stepMs: 740, backoffBase: 1.5 },
+        fast: { stepMs: 420, backoffBase: 1.0 }
+      };
+
+      var SOURCES = [
+        { key: 'gmaps', label: 'Google Maps (gmaps)', q: 'clinics in Cairo' },
+        { key: 'freelancer', label: 'Freelancer (freelancer)', q: 'python automation' },
+        { key: 'mostaql', label: 'Mostaql (mostaql)', q: 'web scraping api' },
+        { key: 'truelancer', label: 'Truelancer (truelancer)', q: 'data extraction' },
+        { key: 'workana', label: 'Workana (workana)', q: 'playwright scraper' },
+        { key: 'thiqah_ksa', label: 'Thiqah KSA (thiqah_ksa)', q: 'vehicle inspection Riyadh' },
+        { key: 'opensooq', label: 'OpenSooq (opensooq)', q: 'automotive centers Jeddah' },
+        { key: 'dalylak', label: 'Dalylak (dalylak)', q: 'car agencies Damascus' },
+        { key: 'syrtelephone', label: 'SyrTelephone (syrtelephone)', q: 'repair stores Aleppo' },
+        { key: 'woocommerce_admin', label: 'WooCommerce Admin (woocommerce_admin)', q: 'completed orders last 7d' }
+      ];
+
+      var WORKERS = ['worker-1', 'worker-2', 'worker-3'];
+      var state = null;
+      var queue = [];
+      var cursor = 0;
+      var timerId = null;
+      var countdownId = null;
+      var isPaused = false;
+      var replayEvents = null;
+      var profile = 'balanced';
+      var throttleAttempt = 1;
+      var logOpen = true;
+      var pktSeq = 1;
+
+      var $ = function (id) { return document.getElementById(id); };
+      var esc = function (s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      };
+      var trunc = function (s, n) {
+        s = String(s || '');
+        return s.length > n ? s.slice(0, n - 1) + '…' : s;
+      };
+
+      function showError(msg) {
+        var el = $('errorBanner');
+        el.textContent = msg || '';
+        el.style.display = msg ? 'block' : 'none';
+      }
+
+      function initState(src) {
+        return {
+          runId: src + '_ready',
+          status: 'idle',
+          activeStage: null,
+          workers: [
+            { id: 'worker-1', status: 'idle', task: 'standby' },
+            { id: 'worker-2', status: 'idle', task: 'standby' },
+            { id: 'worker-3', status: 'idle', task: 'standby' }
+          ],
+          backoff: { active: false, totalS: 0, remainingS: 0, workerId: 'worker-1' },
+          lastDupKey: null,
+          packet: null,
+          metrics: { targetsTotal: 6, targetsProcessed: 0, seen: 0, unique: 0, dups: 0, retries: 0, throttles: 0, ckpt: 0, exported: 0 },
+          leads: [],
+          log: []
+        };
+      }
+
+      function buildFixtures(source, query) {
+        if (source === 'gmaps') {
+          return [
+            { title: 'Al-Nile Dental Clinic', category: 'Dental clinic', phone: '+20 100 123 4567', city: 'Cairo', rating: 4.8, reviews_count: 142 },
+            { title: 'Al-Nile Dental Clinic (Duplicate Phone)', category: 'Dental clinic', phone: '0020-100-123-4567', city: 'Cairo', dup: 'phone:201001234567' },
+            { title: 'Zamalek Care Medical Center', category: 'Medical clinic', phone: '+20 2 2735 8899', city: 'Cairo', rating: 4.6, reviews_count: 89 },
+            { title: 'Maadi Vision Eye Institute', category: 'Ophthalmology', phone: '+20 122 440 1920', city: 'Cairo', rating: 4.9, reviews_count: 214 },
+            { title: 'Zamalek Care Medical (Dup Place ID)', category: 'Medical clinic', phone: '+20 2 2735 8800', city: 'Cairo', dup: 'place_id:0x145840c5b4a1f001' },
+            { title: 'Heliopolis Ortho & Rehab Hub', category: 'Orthopedics', phone: '+20 109 887 6543', city: 'Cairo', rating: 4.7, reviews_count: 118 }
+          ];
+        }
+        if (source === 'woocommerce_admin') {
+          return [
+            { title: 'Order #4821 — Tariq Al-Harbi', category: 'Completed', phone: '+966 55 310 4421', city: 'Riyadh', budget: 'SAR 1,420' },
+            { title: 'Order #4822 — Mona El-Sayed', category: 'Processing', phone: '+20 100 778 9012', city: 'Alexandria', budget: 'SAR 685' },
+            { title: 'Order #4821 — Duplicate Sync Row', category: 'Completed', phone: '+966 55 310 4421', city: 'Riyadh', dup: 'source_id:woocommerce_admin:wc-4821' },
+            { title: 'Order #4825 — Khalid Mansour', category: 'Completed', phone: '+966 50 911 2248', city: 'Jeddah', budget: 'SAR 2,150' }
+          ];
+        }
+        if (source === 'freelancer' || source === 'mostaql' || source === 'truelancer' || source === 'workana') {
+          var isAr = source === 'mostaql';
+          return [
+            { title: isAr ? 'بناء خط جمع بيانات - ' + query : 'Resilient ETL Scraper (' + query + ')', category: 'Data Extraction', phone: '', city: isAr ? 'Riyadh / Remote' : 'Remote', budget: '$850 – $1,200' },
+            { title: isAr ? 'أتمتة سحب متاجر إلكترونية' : 'Playwright Lead Harvester + Webhook', category: 'Automation', phone: '', city: 'Remote', budget: '$500 – $750' },
+            { title: isAr ? 'بناء خط جمع بيانات (مكرر)' : 'Resilient ETL Scraper (Mirror)', category: 'Data Extraction', phone: '', city: 'Remote', dup: 'source_id:' + source + ':9012' },
+            { title: isAr ? 'تنظيف وتوحيد بيانات العملاء' : 'Deduplicate CRM Contact Pipeline', category: 'Data Engineering', phone: '', city: 'Remote', budget: '$1,100' }
+          ];
+        }
+        var city = source === 'thiqah_ksa' ? 'Riyadh' : source === 'opensooq' ? 'Jeddah' : source === 'dalylak' ? 'Damascus' : 'Aleppo';
+        var pfx = source === 'thiqah_ksa' ? '+966 11 450 88' : source === 'opensooq' ? '+966 12 661 33' : source === 'dalylak' ? '+963 11 221 55' : '+963 21 312 77';
+        return [
+          { title: 'Al-Sharq Service Center (' + city + ')', category: 'Automotive', phone: pfx + '10', city: city, rating: 4.5, reviews_count: 64 },
+          { title: 'Noor Motors Workshop', category: 'Maintenance', phone: pfx + '24', city: city, rating: 4.7, reviews_count: 91 },
+          { title: 'Al-Sharq Service Center (Dup Phone)', category: 'Automotive', phone: pfx + '10', city: city, dup: 'phone:' + pfx.replace(/\D/g, '') + '10' },
+          { title: 'United Inspection Hub', category: 'Inspection', phone: pfx + '88', city: city, rating: 4.4, reviews_count: 47 }
+        ];
+      }
+
+      function buildQueue(source, query, fmt, prof) {
+        var runId = source + '_' + Math.floor(Date.now() / 1000).toString(36).slice(-4);
+        var items = buildFixtures(source, query);
+        var evs = [];
+        var uniqueCount = 0;
+        var now = function () { return new Date().toISOString(); };
+        evs.push({ event_type: 'job_started', run_id: runId, source: source, stage: 'discovery', worker_id: 'worker-1', message: 'Starting ' + source + " (query='" + query + "', profile=" + prof + ')', payload: { targets_total: items.length }, timestamp: now() });
+        items.forEach(function (item, idx) {
+          var wid = WORKERS[idx % 3];
+          evs.push({ event_type: 'worker_dispatched', run_id: runId, source: source, stage: 'extraction', worker_id: wid, message: 'Target ' + source + ':block-' + (idx + 1), payload: { target_id: source + ':block-' + (idx + 1) }, timestamp: now() });
+          if (idx === 1) {
+            var delayS = Number((PACING[prof].backoffBase * 1.2).toFixed(2));
+            evs.push({ event_type: 'throttle_backoff', run_id: runId, source: source, stage: 'extraction', worker_id: wid, message: 'http_429 — backoff ' + delayS.toFixed(2) + 's (attempt 1)', payload: { delay_s: delayS, attempt: 1 }, timestamp: now() });
+            evs.push({ event_type: 'retry_scheduled', run_id: runId, source: source, stage: 'extraction', worker_id: wid, message: 'Retrying with rotated UA', payload: { attempt: 2 }, timestamp: now() });
+          }
+          if (item.dup) {
+            evs.push({ event_type: 'record_deduplicated', run_id: runId, source: source, stage: 'deduplication', worker_id: wid, message: 'Duplicate dropped (' + item.dup + ')', payload: { dup_key: item.dup, title: item.title }, timestamp: now() });
+          } else {
+            uniqueCount++;
+            evs.push({ event_type: 'record_extracted', run_id: runId, source: source, stage: 'normalization', worker_id: wid, message: item.title, payload: Object.assign({ source: source }, item), timestamp: now() });
+          }
+          if (uniqueCount > 0 && uniqueCount % 2 === 0 && idx < items.length - 1) {
+            evs.push({ event_type: 'checkpoint_saved', run_id: runId, source: source, stage: 'checkpoint', worker_id: 'worker-1', message: 'Atomic tmp+replace saved ' + uniqueCount + ' leads', payload: { count: uniqueCount }, timestamp: now() });
+          }
+        });
+        evs.push({ event_type: 'checkpoint_saved', run_id: runId, source: source, stage: 'checkpoint', worker_id: 'worker-1', message: 'Final checkpoint synced (' + uniqueCount + ' unique leads)', payload: { count: uniqueCount }, timestamp: now() });
+        evs.push({ event_type: 'export_completed', run_id: runId, source: source, stage: 'export', worker_id: 'worker-1', message: 'Exported ' + uniqueCount + ' leads to ' + fmt.toUpperCase(), payload: { format: fmt, count: uniqueCount }, timestamp: now() });
+        evs.push({ event_type: 'job_finished', run_id: runId, source: source, stage: 'export', worker_id: 'worker-1', message: 'Completed run ' + runId, payload: { status: 'completed' }, timestamp: now() });
+        return evs;
+      }
+
+      function workerColor(st) {
+        if (st === 'fetching') return 'var(--sps-accent)';
+        if (st === 'throttled') return 'var(--sps-warning)';
+        if (st === 'retrying') return 'var(--sps-danger)';
+        if (st === 'done') return 'var(--sps-success)';
+        return 'var(--sps-text-muted)';
+      }
+
+      function renderDiagram() {
+        var q = $('queryInput').value || 'default';
+        var src = $('sourceSelect').value;
+        var fmt = $('exportSelect').value.toUpperCase();
+        var s = state;
+        var gateHot = s.backoff.active;
+        var gateStroke = gateHot ? 'var(--sps-warning)' : 'var(--sps-border)';
+        var ratio = s.backoff.totalS > 0 ? Math.max(0, Math.min(1, s.backoff.remainingS / s.backoff.totalS)) : 0.18;
+        var dedupHot = s.activeStage === 'deduplication';
+        var ckptHot = s.activeStage === 'checkpoint';
+        var expHot = s.activeStage === 'export' && s.metrics.exported > 0;
+        var ys = [52, 136, 220];
+
+        var desktopWorkers = s.workers.map(function (w, i) {
+          var y = ys[i] - 32;
+          var col = workerColor(w.status);
+          var badge = w.status === 'throttled' ? '429' : w.status.toUpperCase();
+          return '<g>' +
+            '<rect x="224" y="' + y + '" width="152" height="64" rx="12" fill="var(--sps-surface)" stroke="' + (w.status === 'idle' ? 'var(--sps-border)' : col) + '" stroke-width="1.8"/>' +
+            '<circle cx="242" cy="' + (y + 22) + '" r="4.5" fill="' + col + '"/>' +
+            '<text x="254" y="' + (y + 26) + '" fill="var(--sps-text)" font-size="12" font-weight="700" font-family="var(--sps-font-mono)">' + w.id + '</text>' +
+            '<text x="364" y="' + (y + 25) + '" text-anchor="end" fill="' + col + '" font-size="10.5" font-weight="700" font-family="var(--sps-font-mono)">' + badge + '</text>' +
+            '<text x="238" y="' + (y + 47) + '" fill="var(--sps-text-muted)" font-size="10.5" font-family="var(--sps-font-mono)">' + esc(trunc(w.task, 19)) + '</text>' +
+          '</g>';
+        }).join('');
+
+        var connectorsIn = ys.map(function (y, i) {
+          return '<path d="M156 136 C192 136, 192 ' + y + ', 224 ' + y + '" fill="none" stroke="' + (s.workers[i].status === 'fetching' ? 'var(--sps-accent)' : 'var(--sps-border-strong)') + '" stroke-width="1.6" stroke-dasharray="5 5" class="sps-flow-line"/>';
+        }).join('');
+        var connectorsOut = ys.map(function (y, i) {
+          return '<path d="M376 ' + y + ' C404 ' + y + ', 404 136, 430 136" fill="none" stroke="' + (s.workers[i].status === 'throttled' ? 'var(--sps-warning)' : 'var(--sps-border-strong)') + '" stroke-width="1.6" stroke-dasharray="5 5" class="sps-flow-line"/>';
+        }).join('');
+
+        var pkt = '';
+        if (s.packet) {
+          pkt = '<circle key="' + s.packet.id + '" class="sps-packet" cx="' + s.packet.x + '" cy="' + s.packet.y + '" r="6.5" fill="' + s.packet.color + '"/>';
+        }
+
+        var mobileWorkers = s.workers.map(function (w, i) {
+          var x = 32 + i * 102;
+          var col = workerColor(w.status);
+          var badge = w.status === 'throttled' ? '429' : w.status.toUpperCase();
+          return '<rect x="' + x + '" y="150" width="92" height="58" rx="9" fill="var(--sps-surface-2)" stroke="' + (w.status === 'idle' ? 'var(--sps-border)' : col) + '" stroke-width="1.5"/>' +
+            '<circle cx="' + (x + 14) + '" cy="168" r="4" fill="' + col + '"/>' +
+            '<text x="' + (x + 24) + '" y="172" fill="var(--sps-text)" font-size="11.5" font-weight="700" font-family="var(--sps-font-mono)">W' + (i + 1) + '</text>' +
+            '<text x="' + (x + 12) + '" y="194" fill="' + col + '" font-size="10.5" font-weight="700" font-family="var(--sps-font-mono)">' + badge + '</text>';
+        }).join('');
+
+        $('diagramWrap').innerHTML =
+          '<svg class="sps-svg-desktop" viewBox="0 0 960 272" width="960" height="272">' +
+            connectorsIn + connectorsOut +
+            '<line x1="588" y1="136" x2="628" y2="136" stroke="' + (dedupHot ? 'var(--sps-danger)' : 'var(--sps-border-strong)') + '" stroke-width="1.8" stroke-dasharray="5 5" class="sps-flow-line"/>' +
+            '<line x1="776" y1="136" x2="808" y2="136" stroke="' + (expHot ? 'var(--sps-success)' : ckptHot ? 'var(--sps-checkpoint)' : 'var(--sps-border-strong)') + '" stroke-width="1.8" stroke-dasharray="5 5" class="sps-flow-line"/>' +
+            '<rect x="16" y="84" width="140" height="104" rx="14" fill="var(--sps-surface)" stroke="' + (s.activeStage === 'discovery' ? 'var(--sps-accent)' : 'var(--sps-border)') + '" stroke-width="1.8"/>' +
+            '<rect x="28" y="96" width="58" height="20" rx="6" fill="var(--sps-accent-soft)"/>' +
+            '<text x="57" y="110" text-anchor="middle" fill="var(--sps-accent)" font-size="10.5" font-weight="700" font-family="var(--sps-font-mono)">QUERY</text>' +
+            '<text x="28" y="138" fill="var(--sps-text)" font-size="12.5" font-weight="700">' + esc(trunc(q, 16)) + '</text>' +
+            '<text x="28" y="158" fill="var(--sps-text-muted)" font-size="11" font-family="var(--sps-font-mono)">' + esc(trunc(src, 16)) + '</text>' +
+            '<text x="28" y="175" fill="var(--sps-text-muted)" font-size="10.5" font-family="var(--sps-font-mono)">targets: ' + s.metrics.targetsTotal + '</text>' +
+            desktopWorkers +
+            '<rect x="430" y="72" width="158" height="128" rx="14" fill="' + (gateHot ? 'var(--sps-warning-soft)' : 'var(--sps-surface)') + '" stroke="' + gateStroke + '" stroke-width="2"/>' +
+            '<rect x="442" y="84" width="90" height="20" rx="6" fill="' + (gateHot ? 'var(--sps-warning-soft)' : 'var(--sps-surface-2)') + '"/>' +
+            '<text x="487" y="98" text-anchor="middle" fill="' + (gateHot ? 'var(--sps-warning)' : 'var(--sps-text-muted)') + '" font-size="10" font-weight="700" font-family="var(--sps-font-mono)">BACKOFF GATE</text>' +
+            '<text x="442" y="124" fill="var(--sps-text)" font-size="12.5" font-weight="700">' + (gateHot ? 'HTTP 429 (' + s.backoff.workerId + ')' : 'Rate Limit + Jitter') + '</text>' +
+            '<text x="442" y="143" fill="' + (gateHot ? 'var(--sps-warning)' : 'var(--sps-text-muted)') + '" font-size="11" font-family="var(--sps-font-mono)">' + (gateHot ? 'retry in ' + s.backoff.remainingS.toFixed(1) + 's' : 'throttles: ' + s.metrics.throttles + ' · retries: ' + s.metrics.retries) + '</text>' +
+            '<rect x="442" y="158" width="134" height="8" rx="4" fill="var(--sps-surface-2)"/>' +
+            '<rect x="442" y="158" width="' + Math.round(134 * ratio) + '" height="8" rx="4" fill="' + (gateHot ? 'var(--sps-warning)' : 'var(--sps-accent)') + '"/>' +
+            '<text x="442" y="185" fill="var(--sps-text-muted)" font-size="10" font-family="var(--sps-font-mono)">UA rotation · Retry-After</text>' +
+            '<rect x="628" y="72" width="148" height="128" rx="14" fill="' + (dedupHot ? 'var(--sps-danger-soft)' : 'var(--sps-surface)') + '" stroke="' + (dedupHot ? 'var(--sps-danger)' : 'var(--sps-border)') + '" stroke-width="1.8"/>' +
+            '<rect x="640" y="84" width="84" height="20" rx="6" fill="' + (dedupHot ? 'var(--sps-danger-soft)' : 'var(--sps-surface-2)') + '"/>' +
+            '<text x="682" y="98" text-anchor="middle" fill="' + (dedupHot ? 'var(--sps-danger)' : 'var(--sps-text-muted)') + '" font-size="10" font-weight="700" font-family="var(--sps-font-mono)">DEDUP FILTER</text>' +
+            '<text x="640" y="124" fill="var(--sps-text)" font-size="12.5" font-weight="700">In: ' + s.metrics.seen + ' · Drop: ' + s.metrics.dups + '</text>' +
+            '<text x="640" y="143" fill="var(--sps-text-muted)" font-size="10.5" font-family="var(--sps-font-mono)">place_id · phone · url</text>' +
+            '<rect x="640" y="154" width="124" height="26" rx="7" fill="var(--sps-surface-2)"/>' +
+            '<text x="648" y="171" fill="' + (s.lastDupKey ? 'var(--sps-danger)' : 'var(--sps-text-muted)') + '" font-size="10" font-family="var(--sps-font-mono)">' + esc(s.lastDupKey ? trunc(s.lastDupKey, 18) : 'no dup matched yet') + '</text>' +
+            '<rect x="808" y="56" width="136" height="72" rx="12" fill="' + (ckptHot ? 'var(--sps-checkpoint-soft)' : 'var(--sps-surface)') + '" stroke="' + (ckptHot ? 'var(--sps-checkpoint)' : 'var(--sps-border)') + '" stroke-width="1.8"/>' +
+            '<text x="820" y="79" fill="var(--sps-checkpoint)" font-size="10.5" font-weight="700" font-family="var(--sps-font-mono)">CHECKPOINT</text>' +
+            '<text x="820" y="99" fill="var(--sps-text)" font-size="12" font-weight="700">Atomic Sync</text>' +
+            '<text x="820" y="116" fill="var(--sps-text-muted)" font-size="10.5" font-family="var(--sps-font-mono)">flushes: ' + s.metrics.ckpt + '</text>' +
+            '<rect x="808" y="144" width="136" height="72" rx="12" fill="' + (expHot ? 'var(--sps-success-soft)' : 'var(--sps-surface)') + '" stroke="' + (expHot ? 'var(--sps-success)' : 'var(--sps-border)') + '" stroke-width="1.8"/>' +
+            '<text x="820" y="167" fill="var(--sps-success)" font-size="10.5" font-weight="700" font-family="var(--sps-font-mono)">EXPORT SINK</text>' +
+            '<text x="820" y="187" fill="var(--sps-text)" font-size="12.5" font-weight="700" font-family="var(--sps-font-mono)">' + esc(fmt) + '</text>' +
+            '<text x="820" y="204" fill="var(--sps-text-muted)" font-size="10.5" font-family="var(--sps-font-mono)">sent: ' + s.metrics.exported + '</text>' +
+            pkt +
+          '</svg>' +
+          '<svg class="sps-svg-mobile" viewBox="0 0 360 600" width="360" height="600">' +
+            '<line x1="180" y1="84" x2="180" y2="112" stroke="var(--sps-border-strong)" stroke-width="1.6" stroke-dasharray="4 4" class="sps-flow-line"/>' +
+            '<line x1="180" y1="224" x2="180" y2="252" stroke="var(--sps-border-strong)" stroke-width="1.6" stroke-dasharray="4 4" class="sps-flow-line"/>' +
+            '<line x1="180" y1="348" x2="180" y2="376" stroke="var(--sps-border-strong)" stroke-width="1.6" stroke-dasharray="4 4" class="sps-flow-line"/>' +
+            '<line x1="180" y1="472" x2="180" y2="498" stroke="var(--sps-border-strong)" stroke-width="1.6" stroke-dasharray="4 4" class="sps-flow-line"/>' +
+            '<rect x="20" y="16" width="320" height="68" rx="12" fill="var(--sps-surface)" stroke="var(--sps-border)" stroke-width="1.6"/>' +
+            '<text x="36" y="42" fill="var(--sps-accent)" font-size="11" font-weight="700" font-family="var(--sps-font-mono)">1. QUERY / DISCOVERY</text>' +
+            '<text x="36" y="65" fill="var(--sps-text)" font-size="13.5" font-weight="700">' + esc(trunc(q, 25)) + ' (' + esc(src) + ')</text>' +
+            '<rect x="20" y="112" width="320" height="112" rx="12" fill="var(--sps-surface)" stroke="var(--sps-border)" stroke-width="1.4"/>' +
+            '<text x="36" y="136" fill="var(--sps-text-muted)" font-size="11" font-weight="700" font-family="var(--sps-font-mono)">2. PARALLEL WORKERS</text>' +
+            mobileWorkers +
+            '<rect x="20" y="252" width="320" height="96" rx="12" fill="' + (gateHot ? 'var(--sps-warning-soft)' : 'var(--sps-surface)') + '" stroke="' + gateStroke + '" stroke-width="1.8"/>' +
+            '<text x="36" y="278" fill="' + (gateHot ? 'var(--sps-warning)' : 'var(--sps-text-muted)') + '" font-size="11" font-weight="700" font-family="var(--sps-font-mono)">3. ANTI-BLOCK BACKOFF GATE</text>' +
+            '<text x="36" y="302" fill="var(--sps-text)" font-size="13" font-weight="700">' + (gateHot ? '429 Backoff: ' + s.backoff.remainingS.toFixed(1) + 's' : 'Throttles: ' + s.metrics.throttles + ' · Retries: ' + s.metrics.retries) + '</text>' +
+            '<rect x="36" y="316" width="288" height="10" rx="5" fill="var(--sps-surface-2)"/>' +
+            '<rect x="36" y="316" width="' + Math.round(288 * ratio) + '" height="10" rx="5" fill="' + (gateHot ? 'var(--sps-warning)' : 'var(--sps-accent)') + '"/>' +
+            '<rect x="20" y="376" width="320" height="96" rx="12" fill="' + (dedupHot ? 'var(--sps-danger-soft)' : 'var(--sps-surface)') + '" stroke="' + (dedupHot ? 'var(--sps-danger)' : 'var(--sps-border)') + '" stroke-width="1.6"/>' +
+            '<text x="36" y="402" fill="' + (dedupHot ? 'var(--sps-danger)' : 'var(--sps-text-muted)') + '" font-size="11" font-weight="700" font-family="var(--sps-font-mono)">4. DEDUPLICATION FILTER</text>' +
+            '<text x="36" y="426" fill="var(--sps-text)" font-size="13" font-weight="700">Seen: ' + s.metrics.seen + ' · Dropped: ' + s.metrics.dups + '</text>' +
+            '<text x="36" y="450" fill="' + (s.lastDupKey ? 'var(--sps-danger)' : 'var(--sps-text-muted)') + '" font-size="11.5" font-family="var(--sps-font-mono)">' + esc(s.lastDupKey ? trunc(s.lastDupKey, 32) : 'Waiting for records…') + '</text>' +
+            '<rect x="20" y="498" width="154" height="84" rx="12" fill="var(--sps-surface)" stroke="' + (ckptHot ? 'var(--sps-checkpoint)' : 'var(--sps-border)') + '" stroke-width="1.6"/>' +
+            '<text x="34" y="524" fill="var(--sps-checkpoint)" font-size="11" font-weight="700" font-family="var(--sps-font-mono)">CHECKPOINT</text>' +
+            '<text x="34" y="550" fill="var(--sps-text)" font-size="13.5" font-weight="700">' + s.metrics.ckpt + ' Flushes</text>' +
+            '<rect x="186" y="498" width="154" height="84" rx="12" fill="var(--sps-surface)" stroke="' + (expHot ? 'var(--sps-success)' : 'var(--sps-border)') + '" stroke-width="1.6"/>' +
+            '<text x="200" y="524" fill="var(--sps-success)" font-size="11" font-weight="700" font-family="var(--sps-font-mono)">EXPORT SINK</text>' +
+            '<text x="200" y="550" fill="var(--sps-text)" font-size="13.5" font-weight="700" font-family="var(--sps-font-mono)">' + esc(fmt) + '</text>' +
+          '</svg>';
+      }
+
+      function renderUI() {
+        var s = state;
+        var pill = $('statusPill');
+        pill.className = 'sps-status-pill' + (s.status === 'running' ? ' sps-status-running' : s.status === 'throttled' ? ' sps-status-throttled' : s.status === 'completed' ? ' sps-status-completed' : '');
+        $('statusText').textContent = s.status === 'throttled' ? 'Throttled (429)' : s.status.charAt(0).toUpperCase() + s.status.slice(1);
+        $('pauseBtn').disabled = !(s.status === 'running' || s.status === 'throttled' || s.status === 'paused');
+        $('pauseBtn').textContent = isPaused ? 'Resume' : 'Pause';
+        $('kpiTargets').textContent = s.metrics.targetsProcessed + ' / ' + s.metrics.targetsTotal;
+        $('kpiSeen').textContent = String(s.metrics.seen);
+        $('kpiUnique').textContent = String(s.metrics.unique);
+        $('kpiDups').textContent = String(s.metrics.dups);
+        $('kpiRetries').textContent = s.metrics.retries + ' / ' + s.metrics.throttles;
+        $('leadsCountChip').textContent = s.leads.length + ' unique';
+        $('logCountChip').textContent = s.log.length + ' events';
+
+        renderDiagram();
+
+        if (s.leads.length === 0) {
+          $('leadsEmpty').classList.remove('sps-hidden');
+          $('tableWrap').classList.add('sps-hidden');
+          $('leadsList').classList.add('sps-hidden');
+        } else {
+          $('leadsEmpty').classList.add('sps-hidden');
+          $('tableWrap').classList.remove('sps-hidden');
+          $('leadsList').classList.remove('sps-hidden');
+          $('leadsTbody').innerHTML = s.leads.map(function (r, idx) {
+            var metric = r.rating != null ? '★ ' + Number(r.rating).toFixed(1) + ' (' + (r.reviews_count || 0) + ')' : (r.budget || '—');
+            return '<tr class="' + (idx === 0 ? 'sps-row-enter' : '') + '">' +
+              '<td><strong>' + esc(r.title) + '</strong></td>' +
+              '<td><span class="sps-code-pill" dir="ltr">' + esc(r.source) + '</span></td>' +
+              '<td>' + esc(r.category || '—') + '</td>' +
+              '<td><span class="sps-mono" dir="ltr">' + esc(r.phone || '—') + '</span></td>' +
+              '<td>' + esc(r.city || '—') + '</td>' +
+              '<td class="sps-mono" dir="ltr">' + esc(metric) + '</td>' +
+              '<td><span class="sps-badge-unique">Unique</span></td></tr>';
+          }).join('');
+          $('leadsList').innerHTML = s.leads.map(function (r, idx) {
+            var metric = r.rating != null ? '★ ' + Number(r.rating).toFixed(1) : (r.budget || '—');
+            return '<li class="sps-list-row ' + (idx === 0 ? 'sps-row-enter' : '') + '">' +
+              '<div class="sps-list-top"><strong>' + esc(r.title) + '</strong><span class="sps-badge-unique">Unique</span></div>' +
+              '<div class="sps-list-meta"><span class="sps-code-pill" dir="ltr">' + esc(r.source) + '</span><span>' + esc(r.category || '—') + '</span><span>' + esc(r.city || '—') + '</span></div>' +
+              '<div class="sps-list-meta sps-mono" dir="ltr"><span>' + esc(r.phone || 'No phone') + '</span><span>' + esc(metric) + '</span></div></li>';
+          }).join('');
+        }
+
+        if (logOpen) {
+          $('logBody').innerHTML = s.log.length === 0
+            ? '<div class="sps-empty">Telemetry events from core/events.py appear here.</div>'
+            : s.log.map(function (ev) {
+                var d = new Date(ev.timestamp);
+                var ts = isNaN(d.getTime()) ? '—' : d.toTimeString().slice(0, 8);
+                return '<div class="sps-log-row">' +
+                  '<span class="sps-log-ts sps-mono" dir="ltr">' + esc(ts) + '</span>' +
+                  '<span class="sps-stage-pill sps-stage-' + esc(ev.stage) + '" dir="ltr">' + esc(ev.stage) + '</span>' +
+                  '<span class="sps-log-worker sps-mono" dir="ltr">' + esc(ev.worker_id) + '</span>' +
+                  '<span class="sps-log-msg">' + esc(ev.message) + '</span></div>';
+              }).join('');
+        }
+      }
+
+      function applyEvent(ev) {
+        var idx = ev.worker_id === 'worker-2' ? 1 : ev.worker_id === 'worker-3' ? 2 : 0;
+        var s = state;
+        s.runId = ev.run_id || s.runId;
+        s.activeStage = ev.stage || 'discovery';
+        s.status = isPaused ? 'paused' : 'running';
+        var p = ev.payload || {};
+        pktSeq++;
+
+        if (ev.event_type === 'job_started') {
+          if (p.targets_total) s.metrics.targetsTotal = Number(p.targets_total);
+          s.packet = { id: pktSeq, x: 190, y: 136, color: 'var(--sps-accent)' };
+        } else if (ev.event_type === 'worker_dispatched') {
+          s.workers[idx].status = 'fetching';
+          s.workers[idx].task = String(p.target_id || 'fetching');
+          s.metrics.targetsProcessed = Math.min(s.metrics.targetsTotal, s.metrics.targetsProcessed + 1);
+          s.packet = { id: pktSeq, x: 205, y: idx === 0 ? 52 : idx === 1 ? 136 : 220, color: 'var(--sps-accent)' };
+        } else if (ev.event_type === 'throttle_backoff') {
+          var delay = Number(p.delay_s || 2.4);
+          s.workers[idx].status = 'throttled';
+          s.workers[idx].task = '429 (' + delay.toFixed(1) + 's)';
+          s.metrics.throttles++;
+          s.status = 'throttled';
+          s.backoff = { active: true, totalS: delay, remainingS: delay, workerId: ev.worker_id || 'worker-1' };
+          s.packet = { id: pktSeq, x: 404, y: 136, color: 'var(--sps-warning)' };
+          startCountdown();
+        } else if (ev.event_type === 'retry_scheduled') {
+          s.workers[idx].status = 'retrying';
+          s.workers[idx].task = 'UA rotated';
+          s.metrics.retries++;
+          s.backoff.active = false;
+          s.packet = { id: pktSeq, x: 404, y: 136, color: 'var(--sps-danger)' };
+        } else if (ev.event_type === 'record_extracted') {
+          s.metrics.seen++;
+          s.metrics.unique++;
+          s.workers[idx].status = 'fetching';
+          s.workers[idx].task = '200 OK';
+          s.backoff.active = false;
+          s.leads.unshift({
+            source: ev.source || $('sourceSelect').value,
+            title: p.title || ev.message || 'Lead',
+            category: p.category || '—',
+            phone: p.phone || '',
+            city: p.city || '',
+            rating: p.rating,
+            reviews_count: p.reviews_count,
+            budget: p.budget || ''
+          });
+          s.packet = { id: pktSeq, x: 608, y: 136, color: 'var(--sps-success)' };
+        } else if (ev.event_type === 'record_deduplicated') {
+          s.metrics.seen++;
+          s.metrics.dups++;
+          s.lastDupKey = String(p.dup_key || 'dup:key');
+          s.packet = { id: pktSeq, x: 608, y: 136, color: 'var(--sps-danger)' };
+        } else if (ev.event_type === 'checkpoint_saved') {
+          s.metrics.ckpt++;
+          s.packet = { id: pktSeq, x: 792, y: 100, color: 'var(--sps-checkpoint)' };
+        } else if (ev.event_type === 'export_completed') {
+          s.metrics.exported = Number(p.count || s.metrics.unique);
+          s.packet = { id: pktSeq, x: 792, y: 172, color: 'var(--sps-success)' };
+        } else if (ev.event_type === 'job_finished') {
+          s.status = 'completed';
+          s.backoff.active = false;
+          s.workers.forEach(function (w) { w.status = 'done'; w.task = 'idle'; });
+          stopTimers();
+        }
+        s.log.unshift(ev);
+        if (s.log.length > 80) s.log.pop();
+        renderUI();
+      }
+
+      function stopTimers() {
+        if (timerId !== null) { clearTimeout(timerId); timerId = null; }
+        if (countdownId !== null) { clearInterval(countdownId); countdownId = null; }
+      }
+
+      function startCountdown() {
+        if (countdownId !== null) clearInterval(countdownId);
+        countdownId = setInterval(function () {
+          if (!state.backoff.active || isPaused) return;
+          state.backoff.remainingS = Math.max(0, Number((state.backoff.remainingS - 0.1).toFixed(1)));
+          renderDiagram();
+        }, 100);
+      }
+
+      function step() {
+        if (cursor >= queue.length) return;
+        var ev = queue[cursor++];
+        applyEvent(ev);
+        if (cursor < queue.length && !isPaused) {
+          var delay = ev.event_type === 'throttle_backoff' ? Math.min(2400, Math.max(1200, Number((ev.payload || {}).delay_s || 2) * 600)) : PACING[profile].stepMs;
+          timerId = setTimeout(step, delay);
+        }
+      }
+
+      function start() {
+        showError('');
+        stopTimers();
+        isPaused = false;
+        throttleAttempt = 1;
+        var src = $('sourceSelect').value;
+        var q = $('queryInput').value;
+        var fmt = $('exportSelect').value;
+        queue = replayEvents ? replayEvents.slice() : buildQueue(src, q, fmt, profile);
+        cursor = 0;
+        state = initState(src);
+        state.metrics.targetsTotal = Math.max(1, queue.filter(function (e) { return e.event_type === 'worker_dispatched'; }).length || 1);
+        renderUI();
+        timerId = setTimeout(step, 80);
+      }
+
+      // Wire controls
+      $('sourceSelect').innerHTML = SOURCES.map(function (s) {
+        return '<option value="' + s.key + '">' + s.label + '</option>';
+      }).join('');
+      $('sourceSelect').addEventListener('change', function (e) {
+        replayEvents = null;
+        $('replayBadge').classList.add('sps-hidden');
+        var found = SOURCES.find(function (x) { return x.key === e.target.value; });
+        if (found) $('queryInput').value = found.q;
+        state = initState(e.target.value);
+        renderUI();
+      });
+      $('pacingGroup').addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-profile]');
+        if (!btn) return;
+        profile = btn.getAttribute('data-profile');
+        Array.prototype.forEach.call($('pacingGroup').querySelectorAll('button'), function (b) {
+          b.classList.toggle('is-active', b === btn);
+        });
+      });
+      $('startBtn').addEventListener('click', start);
+      $('pauseBtn').addEventListener('click', function () {
+        if (state.status === 'idle' || state.status === 'completed') return;
+        isPaused = !isPaused;
+        if (isPaused) { stopTimers(); state.status = 'paused'; renderUI(); }
+        else { state.status = state.backoff.active ? 'throttled' : 'running'; renderUI(); timerId = setTimeout(step, 200); }
+      });
+      $('throttleBtn').addEventListener('click', function () {
+        var delay = Number(Math.min(4.5, PACING[profile].backoffBase * Math.pow(2, throttleAttempt - 1)).toFixed(2));
+        var wid = WORKERS[throttleAttempt % 3];
+        throttleAttempt++;
+        var injected = [
+          { event_type: 'throttle_backoff', run_id: state.runId, source: $('sourceSelect').value, stage: 'extraction', worker_id: wid, message: 'Injected http_429 — backoff ' + delay.toFixed(2) + 's', payload: { delay_s: delay }, timestamp: new Date().toISOString() },
+          { event_type: 'retry_scheduled', run_id: state.runId, source: $('sourceSelect').value, stage: 'extraction', worker_id: wid, message: 'Rotating User-Agent & resuming ' + wid, payload: {}, timestamp: new Date().toISOString() }
+        ];
+        if (state.status === 'idle' || state.status === 'completed') { applyEvent(injected[0]); return; }
+        queue.splice(cursor, 0, injected[0], injected[1]);
+        if (!isPaused) { stopTimers(); step(); }
+      });
+      $('resetBtn').addEventListener('click', function () {
+        showError('');
+        stopTimers();
+        queue = [];
+        cursor = 0;
+        isPaused = false;
+        state = initState($('sourceSelect').value);
+        renderUI();
+      });
+      $('logToggle').addEventListener('click', function () {
+        logOpen = !logOpen;
+        $('logToggle').setAttribute('aria-expanded', String(logOpen));
+        $('logBody').classList.toggle('sps-hidden', !logOpen);
+      });
+      $('themeBtn').addEventListener('click', function () {
+        var html = document.documentElement;
+        var next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        $('themeBtn').textContent = next === 'dark' ? 'Light' : 'Dark';
+      });
+      $('jsonlInput').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var lines = String(reader.result || '').split(/\r?\n/).filter(function (l) { return l.trim(); });
+            var parsed = lines.map(function (l) { return JSON.parse(l); });
+            if (!parsed.length || !parsed[0].event_type) throw new Error('No PipelineEvent objects found.');
+            replayEvents = parsed;
+            $('replayBadge').textContent = 'JSONL Replay (' + parsed.length + ')';
+            $('replayBadge').classList.remove('sps-hidden');
+            showError('');
+            start();
+          } catch (err) {
+            showError('Could not parse JSONL replay file: ' + err.message);
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // URL params for GIF capture (?theme=light|dark&autoplay=1)
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('theme') === 'light' || params.get('theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', params.get('theme'));
+        $('themeBtn').textContent = params.get('theme') === 'dark' ? 'Light' : 'Dark';
+      }
+
+      state = initState('gmaps');
+      renderUI();
+      if (params.get('autoplay') === '1') {
+        setTimeout(start, 350);
+      }
+    })();
+  </script>
+</body>
+</html>

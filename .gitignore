@@ -1,1 +1,32 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.enc
+*.pem
+*.key
+
+# Python & virtualenvs
 env/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+
+# Runtime outputs & checkpoints
+data/
+checkpoints/
+logs/
+*.jsonl
+*.csv
+*.xlsx
+*.xls
+
+# OS & editor
+.DS_Store
+Thumbs.db

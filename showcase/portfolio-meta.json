@@ -1,0 +1,64 @@
+{
+  "repo_name": "lead-intel-scraping-suite",
+  "title": "Lead & Market Intelligence Scraping Suite",
+  "portfolio_slug": "lead-intel-scraping-suite",
+  "github_description": "Plugin-based Python scraping suite with anti-block retries, multi-key dedup, atomic checkpoint/resume, HMAC webhooks, and an interactive pipeline simulator.",
+  "topics": [
+    "python",
+    "web-scraping",
+    "data-engineering",
+    "etl-pipeline",
+    "lead-generation",
+    "playwright",
+    "httpx",
+    "deduplication",
+    "webhooks",
+    "observability"
+  ],
+  "tagline": "Ten production scrapers unified into one resilient, observable Python extraction pipeline.",
+  "problem": "Lead-generation, freelance job-monitoring, and regional directory scrapers lived as disconnected one-off scripts with hardcoded session tokens, no unified retry or rate-limiting strategy, duplicate records across re-runs, and zero crash recovery.",
+  "solution": "Refactored every extractor into an auto-discovered BaseScraper plugin sharing a normalized LeadRecord schema, resilient HTTP core (per-domain rate limiting, jitter, exponential backoff, Retry-After, UA rotation, proxy hooks), deterministic multi-key deduplication (including Arabic numeral normalization), atomic checkpoint/resume, secret-redacting structured logs, pluggable exporters (JSON, JSONL, UTF-8 BOM CSV, HMAC-signed batched webhooks), and a zero-dependency interactive pipeline simulator.",
+  "architecture_highlights": [
+    "Auto-discovered plugin architecture (`scrapers/<source_name>/`) powered by `BaseScraper` ABC and a unified Click CLI (`scrape list | run | resume | checkpoints`).",
+    "Anti-block HTTP core (`ResilientHttpClient` + `DomainRateLimiter`) with jittered pacing profiles (`safe`, `balanced`, `fast`), `Retry-After`-aware exponential backoff, User-Agent rotation, and proxy hooks.",
+    "Deterministic multi-key deduplication across `place_id`, `source_record_id`, normalized phone numbers (Arabic `٠-٩` + Latin digits), canonicalized URLs stripping tracking parameters, and composite fallback keys.",
+    "Atomic `tmp` + `os.replace` checkpoint/resume snapshots preserving collected leads and seen dedup keys across crashes or `KeyboardInterrupt`.",
+    "Pluggable exporters: `JSON`, streaming `JSONL`, Arabic-safe UTF-8 BOM RFC 4180 `CSV`, and batched `Webhook / CRM API` with optional HMAC-SHA256 `X-Signature-256` signing.",
+    "Strict secret hygiene: zero hardcoded credentials, `.env.example` template, and automatic header/token redaction in structured JSON/console logs.",
+    "Typed telemetry stream (`core/events.py`) wired directly into the standalone React/TypeScript/SVG simulator, offline `demo.html` preview, and README-safe animated `demo.svg`."
+  ],
+  "supported_sources": [
+    { "name": "gmaps", "record_type": "business", "strategy": "HTML snapshots, ext_google_map JSON import, or optional Playwright" },
+    { "name": "freelancer", "record_type": "job", "strategy": "AJAX datatable (aaData)" },
+    { "name": "mostaql", "record_type": "job", "strategy": "Projects XHR (collection[].rendered)" },
+    { "name": "truelancer", "record_type": "job", "strategy": "v1 projects POST API" },
+    { "name": "workana", "record_type": "job", "strategy": "Jobs XHR (results.results[])" },
+    { "name": "thiqah_ksa", "record_type": "business", "strategy": "KSA vehicle centers API" },
+    { "name": "opensooq", "record_type": "business", "strategy": "KSA automotive service listings" },
+    { "name": "dalylak", "record_type": "business", "strategy": "Regional business directory" },
+    { "name": "syrtelephone", "record_type": "business", "strategy": "Regional telephone directory" },
+    { "name": "woocommerce_admin", "record_type": "order", "strategy": "WooCommerce admin tables & analytics JSON" }
+  ],
+  "tech_stack": {
+    "backend": ["Python 3.11+", "Click", "httpx", "python-dotenv", "Rich"],
+    "browser_and_parsing": ["Playwright (optional)", "BeautifulSoup4 (optional)", "stdlib HTMLParser"],
+    "resilience_and_data": ["Exponential backoff + jitter", "HMAC-SHA256 webhooks", "Atomic JSON checkpoints", "UTF-8 BOM CSV", "Multi-key deduplication"],
+    "testing": ["pytest", "httpx.MockTransport"],
+    "browser_extension": ["Chrome Extension MV3 (ext_google_map)"],
+    "showcase_ui": ["React", "TypeScript", "Inline SVG + SMIL", "Scoped CSS Custom Properties"]
+  },
+  "metrics": {
+    "registered_plugins": 10,
+    "exporters": 4,
+    "offline_tests_passing": 21,
+    "external_showcase_dependencies": 0
+  },
+  "showcase_assets": {
+    "react_component": "showcase/ScraperPipelineSimulator.tsx",
+    "browser_preview": "showcase/demo.html",
+    "readme_svg": "showcase/demo.svg",
+    "types": "showcase/types.ts",
+    "engine": "showcase/simulatorEngine.ts",
+    "svg_component": "showcase/PipelineSvg.tsx"
+  }
+}
