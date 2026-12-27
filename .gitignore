@@ -30,3 +30,7 @@ logs/
 # OS & editor
 .DS_Store
 Thumbs.db
+
+# Internal planning docs
+ext_google_map/TODO_PLAN.md
+ext_google_map/EXECUTION_SUMMARY.md
