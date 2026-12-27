@@ -32,6 +32,5 @@ logs/
 Thumbs.db
 
 # Internal planning docs
-Plans/
 ext_google_map/TODO_PLAN.md
 ext_google_map/EXECUTION_SUMMARY.md
