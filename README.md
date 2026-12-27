@@ -2,6 +2,20 @@
 
 A modular, plugin-based Python scraping framework that standardizes business directory extraction, Google Maps lead harvesting, freelance marketplace monitoring, and ecommerce admin table syncing into one resilient, observable pipeline.
 
+<p align="center">
+  <a href="https://belal-hassan.com/demos/scraper-pipeline">
+    <img src="showcase/demo.svg" width="960" alt="Lead & Market Intelligence Scraping Suite — animated pipeline showing discovery, parallel workers, Retry-After backoff, multi-key deduplication, atomic checkpointing, and HMAC webhook export" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://belal-hassan.com/demos/scraper-pipeline"><strong>Launch Live Interactive Simulator →</strong></a>
+  &nbsp;·&nbsp;
+  <a href="showcase/demo.html">Local Offline Preview (<code>showcase/demo.html</code>)</a>
+  &nbsp;·&nbsp;
+  <a href="showcase/portfolio-meta.json">Portfolio Metadata</a>
+</p>
+
 ## Key Capabilities
 
 - **Plugin Architecture (`scrapers/<source_name>/`)** — Auto-discovered scrapers inheriting from `BaseScraper` with unified config, lifecycle hooks, and normalized `LeadRecord` output.
@@ -85,6 +99,7 @@ sequenceDiagram
 ├── core/                   # BaseScraper, config, models, HTTP client, UA rotation, dedup, checkpoint, events, logging
 ├── exporters/              # JSON, JSONL, UTF-8 BOM CSV, and HMAC-signed Webhook/CRM exporters
 ├── scrapers/               # 10 auto-discovered plugins under `scrapers/<source_name>/`
+├── showcase/               # Standalone React/SVG simulator, offline `demo.html`, animated `demo.svg`, and `portfolio-meta.json`
 ├── ext_google_map/         # Companion Chrome Extension (MV3) for live Google Maps scraping
 ├── tools/clicker.py        # Standalone PyAutoGUI WebSocket helper utility
 ├── tests/                  # Offline dry-run & mock test suite (`pytest`)
@@ -138,7 +153,21 @@ pytest -v
 
 ## Interactive Pipeline Simulator
 
-The typed telemetry event schema emitted by `--emit-events` (`core/events.py`) powers the standalone interactive React/SVG simulator specification in [`Plans/Logic/2026-12-26_23_10_UI_PROMPT_PLAN.md`](Plans/Logic/2026-12-26_23_10_UI_PROMPT_PLAN.md), which specifies `/showcase/ScraperPipelineSimulator.tsx` (query input → parallel workers → anti-block backoff/retry → deduplication filter → live structured leads table).
+The typed telemetry event schema emitted by `--emit-events` (`core/events.py`) powers the standalone interactive pipeline simulator and showcase assets in [`showcase/`](showcase/):
+
+- **Live Interactive Demo:** [belal-hassan.com/demos/scraper-pipeline](https://belal-hassan.com/demos/scraper-pipeline) (embedded in the portfolio with Obsidian & Burnished Bronze styling).
+- **[`showcase/ScraperPipelineSimulator.tsx`](showcase/ScraperPipelineSimulator.tsx):** Zero-dependency drop-in React/TypeScript/SVG component (horizontal/vertical responsive SVG, parallel workers, live HTTP `429` throttle injection, normalized dedup keys, checkpoint pulse, leads table / mobile grouped list, collapsible telemetry log, optional `hideThemeToggle`, and `events?: PipelineEvent[]` replay prop).
+- **[`showcase/demo.html`](showcase/demo.html):** Standalone zero-dependency local offline preview (supports `?autoplay=1&theme=dark|light` and loading local JSONL files via `FileReader`).
+- **[`showcase/demo.svg`](showcase/demo.svg):** GitHub-safe animated `960×400` SVG (CSS keyframes + SMIL `<animateMotion>`, light/dark `prefers-color-scheme`, no `<script>`, `foreignObject`, or external URLs).
+- **[`showcase/portfolio-meta.json`](showcase/portfolio-meta.json):** Structured case-study metadata, topics, and architecture highlights.
+
+### Replay Real CLI Telemetry Locally
+
+```bash
+python3 cli.py run gmaps --query "clinics in Cairo" --export json --dry-run --emit-events data/events.jsonl
+```
+
+Open `showcase/demo.html` in any browser and load `data/events.jsonl`, or pass the parsed array into `<ScraperPipelineSimulator events={events} />`.
 
 ---
 

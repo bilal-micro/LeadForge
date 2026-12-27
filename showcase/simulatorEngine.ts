@@ -335,7 +335,7 @@ export function reducePipelineState(
       };
       metrics.retries += 1;
       backoff = { ...backoff, active: false, remainingS: 0, mode: 'retry' };
-      if (status === 'throttled') status = 'running';
+      if (status !== 'paused') status = 'running';
       packet = { id: packetSeq, fromStage: 'workers', toStage: 'gate', tone: 'danger', workerIndex: wIdx, label: 'RETRY' };
       break;
     }

@@ -14,6 +14,7 @@ export const SPS_STYLES = `
   --sps-text-muted: #94a3b8;
   --sps-accent: #38bdf8;
   --sps-accent-soft: rgba(56, 189, 248, 0.14);
+  --sps-accent-ink: #08121f;
   --sps-success: #10b981;
   --sps-success-soft: rgba(16, 185, 129, 0.14);
   --sps-warning: #f59e0b;
@@ -49,6 +50,7 @@ export const SPS_STYLES = `
   --sps-text-muted: #475569;
   --sps-accent: #0284c7;
   --sps-accent-soft: rgba(2, 132, 199, 0.12);
+  --sps-accent-ink: #ffffff;
   --sps-success: #059669;
   --sps-success-soft: rgba(5, 150, 105, 0.12);
   --sps-warning: #d97706;
@@ -85,8 +87,7 @@ export const SPS_STYLES = `
 .sps-btn { min-height: 42px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--sps-border); background: var(--sps-surface); color: var(--sps-text); font-size: 14px; font-weight: 600; cursor: pointer; transition: transform 100ms ease, background 140ms ease, border-color 140ms ease; white-space: nowrap; }
 .sps-btn:active:not(:disabled) { transform: scale(0.98); }
 .sps-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.sps-btn-primary { background: var(--sps-accent); border-color: var(--sps-accent); color: #08121f; }
-.sps-root[data-theme="light"] .sps-btn-primary { color: #ffffff; }
+.sps-btn-primary { background: var(--sps-accent); border-color: var(--sps-accent); color: var(--sps-accent-ink); }
 .sps-btn-warning { background: var(--sps-warning-soft); border-color: var(--sps-warning); color: var(--sps-warning); }
 .sps-btn-ghost { background: transparent; }
 .sps-kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }

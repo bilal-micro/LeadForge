@@ -244,5 +244,7 @@ export interface ScraperPipelineSimulatorProps {
   initialExport?: ExportFormat;
   initialProfile?: PacingProfileKey;
   defaultTheme?: 'dark' | 'light' | 'system';
+  /** Hide the inner dark/light theme switcher (e.g. when embedded in a dark-only host). */
+  hideThemeToggle?: boolean;
   className?: string;
 }
